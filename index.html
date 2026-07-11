@@ -1,1 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رسالة شكر للمستر زايد العشيري</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #f0f0f0; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
 
+        /* حاوية الظرف */
+        .envelope-container { position: relative; width: 350px; height: 250px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+
+        /* الظرف (أبيض) */
+        .envelope-parts { position: absolute; width: 100%; height: 100%; transition: opacity 0.8s; z-index: 5; }
+        .envelope-flap { position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 175px solid transparent; border-right: 175px solid transparent; border-top: 120px solid #ffffff; transform-origin: top; transition: transform 0.6s; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.1)); }
+        .envelope-front { position: absolute; bottom: 0; width: 350px; height: 130px; background: #ffffff; border-radius: 0 0 10px 10px; border: 1px solid #ddd; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+
+        /* الكروت */
+        .card { position: absolute; bottom: 30px; width: 140px; height: 190px; background: white; border-radius: 8px; z-index: 2; transition: all 0.8s cubic-bezier(0.17, 0.88, 0.32, 1.2); padding: 5px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); border: 1px solid #eee; }
+        .card-right { left: 35px; }
+        .card-left { right: 35px; }
+        .card img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+
+        .open .envelope-flap { transform: rotateX(180deg); }
+        .open .envelope-parts { opacity: 0; pointer-events: none; } 
+        .open .card-right { transform: translate(50px, -150px) rotate(10deg); } 
+        .open .card-left { transform: translate(-50px, -150px) rotate(-10deg); }
+
+        .next-btn { position: absolute; bottom: 50px; padding: 12px 30px; background: #333; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; opacity: 0; transition: opacity 1s; z-index: 20; }
+        .open + .next-btn { opacity: 1; }
+
+        /* الموقع الداخلي (خلفية ذهبية فخمة) */
+        #mainSite { position: fixed; top:0; left:0; width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%); opacity: 0; transition: opacity 1s; }
+        .teacher-photo-main { width: 280px; height: 380px; border: 5px solid #ffffff; border-radius: 15px; margin-bottom: 25px; object-fit: cover; box-shadow: 0 15px 30px rgba(0,0,0,0.3); }
+        
+        /* زر الهدية الأنيق */
+        .gift-btn { font-size: 70px; cursor: pointer; transition: transform 0.3s; }
+        .gift-btn:hover { transform: scale(1.1) rotate(5deg); }
+
+        /* نافذة رسالة الشكر الفخمة (Modal) */
+        .thanks-modal { display: none; position: fixed; top:0; left:0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 100; }
+        .modal-content { background: #fff; padding: 40px; border-radius: 20px; width: 85%; max-width: 400px; text-align: center; border: 4px solid #D4AF37; box-shadow: 0 20px 40px rgba(0,0,0,0.3); position: relative; }
+        .modal-content h2 { color: #B8860B; margin-bottom: 20px; }
+        .modal-content p { color: #333; line-height: 1.6; font-size: 18px; margin-bottom: 20px; }
+        .close-btn { background: #B8860B; color: white; padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- الجزء الأول -->
+    <div class="envelope-container" id="env" onclick="openEnv()">
+        <div class="card card-right">
+            <img src="https://via.placeholder.com/140x190?text=صورة+المستر" alt="المستر">
+        </div>
+        <div class="card card-left">
+            <p style="font-size:12px; text-align:center; padding-top:20px; color:#333;">إلى المعلم الغالي<br><b>المستر زايد العشيري</b><br>شكراً من القلب</p>
+        </div>
+        <div class="envelope-parts">
+            <div class="envelope-flap"></div>
+            <div class="envelope-front"></div>
+        </div>
+    </div>
+    <button class="next-btn" onclick="goToSite()">الدخول للموقع 👈</button>
+
+    <!-- الجزء الثاني: الموقع -->
+    <div id="mainSite">
+        <img src="https://via.placeholder.com/280x380?text=صورة+المستر" class="teacher-photo-main">
+        <div class="gift-btn" onclick="openModal()">🎁</div>
+        <p style="color:white; font-size: 18px; margin-top:10px; font-weight:bold;">اضغط على الهدية لرؤية الرسالة</p>
+    </div>
+
+    <!-- نافذة الرسالة الأنيقة -->
+    <div class="thanks-modal" id="modal">
+        <div class="modal-content">
+            <h2>رسالة تقدير ✨</h2>
+            <p>أستاذنا الفاضل <b>زايد العشيري</b>، شكراً يا مستر على مجهودك وتعبك معانا. أنت دائماً كنت أكثر من مجرد معلم، كنت قدوة نقتدي بها. كلنا بنقدر كل معلومة وكل نصيحة قدمتها لنا.</p>
+            <button class="close-btn" onclick="closeModal()">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        function openEnv() { document.getElementById('env').classList.add('open'); }
+        
+        function goToSite() { 
+            document.getElementById('env').style.display = 'none'; 
+            document.querySelector('.next-btn').style.display = 'none'; 
+            const site = document.getElementById('mainSite');
+            site.style.display = 'flex';
+            setTimeout(() => site.style.opacity = '1', 50);
+        }
+
+        function openModal() {
+            document.getElementById('modal').style.display = 'flex';
+            confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
+        }
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
